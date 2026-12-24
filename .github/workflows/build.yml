@@ -1,0 +1,36 @@
+name: Build NoelChristmas EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build dependencies
+        run: python -m pip install --upgrade pip pyinstaller pystray pillow
+      - name: Build standalone EXE
+        run: >
+          pyinstaller --noconfirm --clean --windowed --onefile
+          --name NoelChristmas
+          --collect-all pystray
+          --collect-all PIL
+          NoelChristmas.py
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoelChristmas-Windows-x64
+          path: dist/NoelChristmas.exe
+          if-no-files-found: error
+          retention-days: 30
